@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.10)
 
 #Processing Parameters
+if(NOT DEFINED LIBC_TYPE)
+    set(LIBC_TYPE "uclibc")
+endif()
 if(DEFINED LIBC_TYPE)
     message(STATUS "Selected libc type: ${LIBC_TYPE}")
 else()
@@ -28,8 +31,8 @@ elseif(${LIBC_TYPE} STREQUAL "glibc")
     endif()
 endif()
 
-option(USE_LUCKFOX_PICO_PLUS "Enable LUCKFOX_PICO_PLUS feature" OFF)
-option(USE_LUCKFOX_PICO_PRO_MAX "Enable LUCKFOX_PICO_PRO_MAX feature" OFF)
+option(LUCKFOX_PICO_PLUS "Enable LUCKFOX_PICO_PLUS feature" OFF)
+option(LUCKFOX_PICO_PRO_MAX "Enable LUCKFOX_PICO_PRO_MAX feature" OFF)
 
 if(DEFINED EXAMPLE_DIR)
     message(STATUS "Selected source directory: ${EXAMPLE_DIR}")
@@ -60,6 +63,7 @@ project(${EXAMPLE_NAME})
 link_directories(${CMAKE_CURRENT_SOURCE_DIR}/lib/${LIBC_TYPE})
 
 add_definitions(-DRV1106_1103)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/lib/Config)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/lib/GUI)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/lib/LCD)
@@ -76,10 +80,10 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/lib/GPIO)
 
 set(CMAKE_INSTALL_RPATH "$ORIGIN/lib")
 
-#Opencv 4 
+#Opencv 4
 set(OpenCV_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib/${LIBC_TYPE}/lib/cmake/opencv4")
 find_package(OpenCV REQUIRED)
-include_directories(${OpenCV_INCLUDE_DIRS} )
+include_directories(${OpenCV_INCLUDE_DIRS})
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
@@ -125,17 +129,16 @@ elseif(${LIBC_TYPE} STREQUAL "glibc")
 endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE
+    ${OpenCV_INCLUDE_DIRS}
     ${EXAMPLE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rknn
     ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/librga/include
     ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/allocator/dma
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/Config
-    ${CMAKE_CURRENT_SOURCE_DIR}/lib/GUI 
+    ${CMAKE_CURRENT_SOURCE_DIR}/lib/GUI
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/LCD
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/SPI
-    ${CMAKE_CURRENT_SOURCE_DIR}/lib/GPIO 
-    ${OpenCV_INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/lib/GPIO
 )
 
 #Install
@@ -147,7 +150,7 @@ else()
     set(CMAKE_INSTALL_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/install/${LIBC_TYPE}/${PROJECT_NAME}_demo")
 endif()
 
-install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX})
-SET(MODEL_DIR "${EXAMPLE_DIR}/model")
-file(GLOB MODEL_FILES "${MODEL_DIR}/*")  
-install(FILES ${MODEL_FILES} DESTINATION ${CMAKE_INSTALL_PREFIX}/model)                    
+install(TARGETS ${PROJECT_NAME} DESTINATION .)
+set(MODEL_DIR "${EXAMPLE_DIR}/model")
+file(GLOB MODEL_FILES "${MODEL_DIR}/*")
+install(FILES ${MODEL_FILES} DESTINATION model)

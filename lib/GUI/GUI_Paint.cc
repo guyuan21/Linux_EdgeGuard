@@ -505,6 +505,23 @@ void Paint_CreatImage()
             }
             Paint_NewImage(BlackImage, LCD_2_8_HEIGHT, LCD_2_8_WIDTH, 0, WHITE, 16);
         }
+    } else if (LCD_1_8==id) {
+        if (sLCD_DIS.LCD_Dis_Page > sLCD_DIS.LCD_Dis_Column)
+        {
+            Imagesize = LCD_1_8_HEIGHT*LCD_1_8_WIDTH*2;
+            if((BlackImage = (UWORD *)malloc(Imagesize)) == NULL) {
+                printf("Failed to apply for black memory...\r\n");
+                exit(0);
+            }
+            Paint_NewImage(BlackImage, LCD_1_8_WIDTH, LCD_1_8_HEIGHT, 0, WHITE, 16);
+        } else {
+            Imagesize = LCD_1_8_HEIGHT*LCD_1_8_WIDTH*2;
+            if((BlackImage = (UWORD *)malloc(Imagesize)) == NULL) {
+                printf("Failed to apply for black memory...\r\n");
+                exit(0);
+            }
+            Paint_NewImage(BlackImage, LCD_1_8_HEIGHT, LCD_1_8_WIDTH, 0, WHITE, 16);
+        }
     }
     else{
         if(sLCD_DIS.LCD_Dis_Column > sLCD_DIS.LCD_Dis_Page) { //Horizontal screen display

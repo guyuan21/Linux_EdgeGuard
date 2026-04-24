@@ -54,8 +54,9 @@
 
 #else
 
-#define LCD_DC_PIN   (73)
-#define LCD_CS_PIN   (48)
+// Use the 1.8"/SPI TFT wiring from your board picture
+#define LCD_DC_PIN   (56)
+#define LCD_CS_PIN   (51)
 #define LCD_RST_PIN  (57)
 #define LCD_BL_PIN   (72) 
 #define TP_CS_PIN    (68)

@@ -49,7 +49,7 @@ void LCD_WriteReg(uint8_t Reg)
 
 void LCD_WriteData(uint16_t Data)
 {
-	if(LCD_2_8 == id){
+	if(LCD_2_8 == id || LCD_1_8 == id){
 		DEV_Digital_Write(LCD_DC_PIN,1);
 		DEV_Digital_Write(LCD_CS_PIN,0);
 		DEV_SPI_WriteByte((uint8_t)Data);
@@ -70,6 +70,7 @@ function:
 static void LCD_InitReg(void)
 {
 	id = LCD_Read_Id();
+	if(id == 0) id = LCD_1_8;
 	if(LCD_2_8 == id){
 		LCD_WriteReg(0x11);
 		DEV_Delay_ms(100);
@@ -132,6 +133,51 @@ static void LCD_InitReg(void)
 		LCD_WriteData(0x1f);
 		LCD_WriteReg(0x55);
 		LCD_WriteData(0xB0);
+		LCD_WriteReg(0x29);
+	}else if (LCD_1_8 == id) {
+		// 1.8" ST7735-like SPI TFT initialization
+		LCD_WriteReg(0x01); // Software reset
+		DEV_Delay_ms(150);
+		LCD_WriteReg(0x11); // Sleep out
+		DEV_Delay_ms(120);
+		LCD_WriteReg(0xB1);
+		LCD_WriteData(0x01);
+		LCD_WriteData(0x2C);
+		LCD_WriteData(0x2D);
+		LCD_WriteReg(0xB2);
+		LCD_WriteData(0x01);
+		LCD_WriteData(0x2C);
+		LCD_WriteData(0x2D);
+		LCD_WriteReg(0xB3);
+		LCD_WriteData(0x01);
+		LCD_WriteData(0x2C);
+		LCD_WriteData(0x2D);
+		LCD_WriteData(0x01);
+		LCD_WriteData(0x2C);
+		LCD_WriteData(0x2D);
+		LCD_WriteReg(0xB4);
+		LCD_WriteData(0x07);
+		LCD_WriteReg(0xC0);
+		LCD_WriteData(0xA2);
+		LCD_WriteData(0x02);
+		LCD_WriteData(0x84);
+		LCD_WriteReg(0xC1);
+		LCD_WriteData(0xC5);
+		LCD_WriteReg(0xC2);
+		LCD_WriteData(0x0A);
+		LCD_WriteData(0x00);
+		LCD_WriteReg(0xC3);
+		LCD_WriteData(0x8A);
+		LCD_WriteData(0x2A);
+		LCD_WriteReg(0xC4);
+		LCD_WriteData(0x8A);
+		LCD_WriteData(0xEE);
+		LCD_WriteReg(0xC5);
+		LCD_WriteData(0x0E);
+		LCD_WriteReg(0x36);
+		LCD_WriteData(0xC0);
+		LCD_WriteReg(0x3A);
+		LCD_WriteData(0x05);
 		LCD_WriteReg(0x29);
 	}else{
 		LCD_WriteReg(0x21);
@@ -197,89 +243,59 @@ void LCD_SetGramScanWay(LCD_SCAN_DIR Scan_dir)
     uint16_t DisFunReg_Data = 0; //addr:0xB6
 
 	if(LCD_2_8 == id){
-		/*		it will support later		*/
-		//Pico-ResTouch-LCD-2.8
 		switch(Scan_dir){
-			case L2R_U2D:
-				/* Memory access control: MY = 0, MX = 0, MV = 0, ML = 0 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0x00;
-				break;	
-			case D2U_L2R: 
-				/* Memory access control: MY = 1, MX = 0, MV = 1, ML = 0 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0xA0;
-				break;
-			case R2L_D2U: 				
-				/* Memory access control: MY = 1, MX = 1, MV = 0, ML = 0 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0xc0;
-				break;
-			case U2D_R2L: 
-				/* Memory access control: MY = 0, MX = 1, MV = 1, ML = 0 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0x60;				
-				break;
-			
+			case L2R_U2D: MemoryAccessReg_Data = 0x00; break;
+			case D2U_L2R: MemoryAccessReg_Data = 0xA0; break;
+			case R2L_D2U: MemoryAccessReg_Data = 0xc0; break;
+			case U2D_R2L: MemoryAccessReg_Data = 0x60; break;
 		}
 		sLCD_DIS.LCD_Scan_Dir = Scan_dir;
-		//Get GRAM and LCD width and height
-		//240*320,vertical default
 		if(Scan_dir == L2R_U2D || Scan_dir == R2L_D2U) {
-			sLCD_DIS.LCD_Dis_Column	= LCD_2_8_WIDTH ;
-			sLCD_DIS.LCD_Dis_Page =  LCD_2_8_HEIGHT;
+			sLCD_DIS.LCD_Dis_Column = LCD_2_8_WIDTH;
+			sLCD_DIS.LCD_Dis_Page   = LCD_2_8_HEIGHT;
 		} else {
-			sLCD_DIS.LCD_Dis_Column	=  LCD_2_8_HEIGHT;
-			sLCD_DIS.LCD_Dis_Page = LCD_2_8_WIDTH ;
+			sLCD_DIS.LCD_Dis_Column = LCD_2_8_HEIGHT;
+			sLCD_DIS.LCD_Dis_Page   = LCD_2_8_WIDTH;
 		}
-
-		
 		LCD_WriteReg(0x36);
 		LCD_WriteData(MemoryAccessReg_Data);
-	}else{
-		//Pico-ResTouch-LCD-3.5
-		// Gets the scan direction of GRAM
-		switch (Scan_dir) {
-		case L2R_U2D:
-			/* Memory access control: MY = 0, MX = 0, MV = 0, ML = 0 */
-			/* Display Function control: NN = 0, GS = 0, SS = 1, SM = 0	*/
-			MemoryAccessReg_Data = 0x08;
-			DisFunReg_Data = 0x22;
-			break;
-		case R2L_D2U: 
-			/* Memory access control: MY = 0, MX = 0, MV = 0, ML = 0 */
-			/* Display Function control: NN = 0, GS = 1, SS = 0, SM = 0	*/
-			MemoryAccessReg_Data = 0x08;
-			DisFunReg_Data = 0x42;
-			break;
-		case U2D_R2L: //0X6
-			/* Memory access control: MY = 0, MX = 0, MV = 1, ML = 0 	X-Y Exchange*/
-			/* Display Function control: NN = 0, GS = 0, SS = 0, SM = 0	*/
-			MemoryAccessReg_Data = 0x28;
-			DisFunReg_Data = 0x02;
-			break;
-		case D2U_L2R: //0XA
-			/* Memory access control: MY = 0, MX = 0, MV = 1, ML = 0 	X-Y Exchange*/
-			/* Display Function control: NN = 0, GS = 1, SS = 1, SM = 0	*/
-			MemoryAccessReg_Data = 0x28;
-			DisFunReg_Data = 0x62;
-			break;
+	} else if (LCD_1_8 == id) {
+		// ST7735S: MX|MY|MV bits in MADCTL (0x36)
+		switch(Scan_dir){
+			case L2R_U2D: MemoryAccessReg_Data = 0x00; break;
+			case D2U_L2R: MemoryAccessReg_Data = 0xA0; break;
+			case R2L_D2U: MemoryAccessReg_Data = 0xC0; break;
+			case U2D_R2L: MemoryAccessReg_Data = 0x60; break;
 		}
-
-		//Get the screen scan direction
 		sLCD_DIS.LCD_Scan_Dir = Scan_dir;
-
-		//Get GRAM and LCD width and height
-		//480*320,horizontal default
 		if(Scan_dir == L2R_U2D || Scan_dir == R2L_D2U) {
-			sLCD_DIS.LCD_Dis_Column	= LCD_3_5_HEIGHT ;
-			sLCD_DIS.LCD_Dis_Page = LCD_3_5_WIDTH ;
+			sLCD_DIS.LCD_Dis_Column = LCD_1_8_WIDTH;
+			sLCD_DIS.LCD_Dis_Page   = LCD_1_8_HEIGHT;
 		} else {
-			sLCD_DIS.LCD_Dis_Column	= LCD_3_5_WIDTH ;
-			sLCD_DIS.LCD_Dis_Page = LCD_3_5_HEIGHT ;
+			sLCD_DIS.LCD_Dis_Column = LCD_1_8_HEIGHT;
+			sLCD_DIS.LCD_Dis_Page   = LCD_1_8_WIDTH;
 		}
-
-		// Set the read / write scan direction of the frame memory
+		LCD_WriteReg(0x36);
+		LCD_WriteData(MemoryAccessReg_Data);
+	} else {
+		//Pico-ResTouch-LCD-3.5
+		switch (Scan_dir) {
+		case L2R_U2D: MemoryAccessReg_Data = 0x08; DisFunReg_Data = 0x22; break;
+		case R2L_D2U: MemoryAccessReg_Data = 0x08; DisFunReg_Data = 0x42; break;
+		case U2D_R2L: MemoryAccessReg_Data = 0x28; DisFunReg_Data = 0x02; break;
+		case D2U_L2R: MemoryAccessReg_Data = 0x28; DisFunReg_Data = 0x62; break;
+		}
+		sLCD_DIS.LCD_Scan_Dir = Scan_dir;
+		if(Scan_dir == L2R_U2D || Scan_dir == R2L_D2U) {
+			sLCD_DIS.LCD_Dis_Column = LCD_3_5_HEIGHT;
+			sLCD_DIS.LCD_Dis_Page   = LCD_3_5_WIDTH;
+		} else {
+			sLCD_DIS.LCD_Dis_Column = LCD_3_5_WIDTH;
+			sLCD_DIS.LCD_Dis_Page   = LCD_3_5_HEIGHT;
+		}
 		LCD_WriteReg(0xB6);
 		LCD_WriteData(0X00);
 		LCD_WriteData(DisFunReg_Data);
-
 		LCD_WriteReg(0x36);
 		LCD_WriteData(MemoryAccessReg_Data);
 	}
@@ -297,89 +313,58 @@ void BMP_SetGramScanWay(LCD_SCAN_DIR Scan_dir)
     uint16_t DisFunReg_Data = 0; //addr:0xB6
 
 	if(LCD_2_8 == id){
-		/*		it will support later		*/
-		//Pico-ResTouch-LCD-2.8
 		switch(Scan_dir){
-			case L2R_U2D:
-				/* Memory access control: MY = 0, MX = 1, MV = 0, ML = 0 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0x40;
-				break;	
-			case D2U_L2R: 
-				/* Memory access control: MY = 0, MX = 0, MV = 1, ML = 0 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0x20;
-				break;
-			case R2L_D2U: 				
-				/* Memory access control: MY = 1, MX = 0, MV = 0, ML = 1 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0x80; //
-				break;
-			case U2D_R2L: 
-				/* Memory access control: MY = 1, MX = 1, MV = 1, ML = 0 RGB = 0 MH = 0 NN = 0 NN = 0*/
-				MemoryAccessReg_Data = 0xE0;				
-				break;
-			
+			case L2R_U2D: MemoryAccessReg_Data = 0x40; break;
+			case D2U_L2R: MemoryAccessReg_Data = 0x20; break;
+			case R2L_D2U: MemoryAccessReg_Data = 0x80; break;
+			case U2D_R2L: MemoryAccessReg_Data = 0xE0; break;
 		}
 		sLCD_DIS.LCD_Scan_Dir = Scan_dir;
-		//Get GRAM and LCD width and height
-		//240*320,vertical default
 		if(Scan_dir == L2R_U2D || Scan_dir == R2L_D2U) {
-			sLCD_DIS.LCD_Dis_Column	= LCD_2_8_WIDTH ;
-			sLCD_DIS.LCD_Dis_Page =  LCD_2_8_HEIGHT;
+			sLCD_DIS.LCD_Dis_Column = LCD_2_8_WIDTH;
+			sLCD_DIS.LCD_Dis_Page   = LCD_2_8_HEIGHT;
 		} else {
-			sLCD_DIS.LCD_Dis_Column	=  LCD_2_8_HEIGHT;
-			sLCD_DIS.LCD_Dis_Page = LCD_2_8_WIDTH ;
+			sLCD_DIS.LCD_Dis_Column = LCD_2_8_HEIGHT;
+			sLCD_DIS.LCD_Dis_Page   = LCD_2_8_WIDTH;
 		}
-
-		
 		LCD_WriteReg(0x36);
 		LCD_WriteData(MemoryAccessReg_Data);
-	}else{
-		//Pico-ResTouch-LCD-3.5
-		// Gets the scan direction of GRAM
-		switch (Scan_dir) {
-		case L2R_U2D:
-			/* Memory access control: MY = 0, MX = 1, MV = 0, ML = 0 */
-			/* Display Function control: NN = 0, GS = 0, SS = 1, SM = 0	*/
-			MemoryAccessReg_Data = 0x48;
-			DisFunReg_Data = 0x22;
-			break;
-		case R2L_D2U: 
-			/* Memory access control: MY = 0, MX = 1, MV = 0, ML = 0 */
-			/* Display Function control: NN = 0, GS = 1, SS = 0, SM = 0	*/
-			MemoryAccessReg_Data = 0x48;
-			DisFunReg_Data = 0x42;
-			break;
-		case U2D_R2L: 
-			/* Memory access control: MY = 1, MX = 0, MV = 1, ML = 0 	X-Y Exchange*/
-			/* Display Function control: NN = 0, GS = 0, SS = 0, SM = 0	*/
-			MemoryAccessReg_Data = 0xA8;
-			DisFunReg_Data = 0x02;
-			break;
-		case D2U_L2R: 
-			/* Memory access control: MY = 1, MX = 0, MV = 1, ML = 0 	X-Y Exchange*/
-			/* Display Function control: NN = 0, GS = 1, SS = 1, SM = 0	*/
-			MemoryAccessReg_Data = 0xA8;
-			DisFunReg_Data = 0x62;
-			break;
+	} else if (LCD_1_8 == id) {
+		switch(Scan_dir){
+			case L2R_U2D: MemoryAccessReg_Data = 0x40; break;
+			case D2U_L2R: MemoryAccessReg_Data = 0x20; break;
+			case R2L_D2U: MemoryAccessReg_Data = 0x80; break;
+			case U2D_R2L: MemoryAccessReg_Data = 0xE0; break;
 		}
-
-		//Get the screen scan direction
 		sLCD_DIS.LCD_Scan_Dir = Scan_dir;
-
-		//Get GRAM and LCD width and height
-		//480*320,horizontal default
 		if(Scan_dir == L2R_U2D || Scan_dir == R2L_D2U) {
-			sLCD_DIS.LCD_Dis_Column	= LCD_3_5_HEIGHT ;
-			sLCD_DIS.LCD_Dis_Page = LCD_3_5_WIDTH ;
+			sLCD_DIS.LCD_Dis_Column = LCD_1_8_WIDTH;
+			sLCD_DIS.LCD_Dis_Page   = LCD_1_8_HEIGHT;
 		} else {
-			sLCD_DIS.LCD_Dis_Column	= LCD_3_5_WIDTH ;
-			sLCD_DIS.LCD_Dis_Page = LCD_3_5_HEIGHT ;
+			sLCD_DIS.LCD_Dis_Column = LCD_1_8_HEIGHT;
+			sLCD_DIS.LCD_Dis_Page   = LCD_1_8_WIDTH;
 		}
-
-		// Set the read / write scan direction of the frame memory
+		LCD_WriteReg(0x36);
+		LCD_WriteData(MemoryAccessReg_Data);
+	} else {
+		//Pico-ResTouch-LCD-3.5
+		switch (Scan_dir) {
+		case L2R_U2D: MemoryAccessReg_Data = 0x48; DisFunReg_Data = 0x22; break;
+		case R2L_D2U: MemoryAccessReg_Data = 0x48; DisFunReg_Data = 0x42; break;
+		case U2D_R2L: MemoryAccessReg_Data = 0xA8; DisFunReg_Data = 0x02; break;
+		case D2U_L2R: MemoryAccessReg_Data = 0xA8; DisFunReg_Data = 0x62; break;
+		}
+		sLCD_DIS.LCD_Scan_Dir = Scan_dir;
+		if(Scan_dir == L2R_U2D || Scan_dir == R2L_D2U) {
+			sLCD_DIS.LCD_Dis_Column = LCD_3_5_HEIGHT;
+			sLCD_DIS.LCD_Dis_Page   = LCD_3_5_WIDTH;
+		} else {
+			sLCD_DIS.LCD_Dis_Column = LCD_3_5_WIDTH;
+			sLCD_DIS.LCD_Dis_Page   = LCD_3_5_HEIGHT;
+		}
 		LCD_WriteReg(0xB6);
 		LCD_WriteData(0X00);
 		LCD_WriteData(DisFunReg_Data);
-
 		LCD_WriteReg(0x36);
 		LCD_WriteData(MemoryAccessReg_Data);
 	}
@@ -450,37 +435,37 @@ parameter	:
 ******************************************************************************/
 void LCD_Clear(UWORD Color)
 {
-	unsigned int j;  
-	// Color = 0xffff;
+	unsigned int j;
 
 	if(LCD_2_8==id){
 		UWORD Image[LCD_2_8_WIDTH*LCD_2_8_HEIGHT];
 		Color = ((Color<<8)&0xff00)|(Color>>8);
-		for (j = 0; j < LCD_2_8_HEIGHT*LCD_2_8_WIDTH; j++) {
-			Image[j] = Color;
-    	}
-	
-		//DEBUG("Draw Line\r\n");
+		for (j = 0; j < LCD_2_8_HEIGHT*LCD_2_8_WIDTH; j++) Image[j] = Color;
 		LCD_SetWindow(0,0,LCD_2_8_WIDTH,LCD_2_8_HEIGHT);
 		DEV_Digital_Write(LCD_CS_PIN, 0);
 		DEV_Digital_Write(LCD_DC_PIN, 1);
-		for (j = 0; j < LCD_2_8_HEIGHT; j++) {
+		for (j = 0; j < LCD_2_8_HEIGHT; j++)
 			DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_2_8_WIDTH], LCD_2_8_WIDTH*2);
-		}
 		DEV_Digital_Write(LCD_CS_PIN, 1);
-	}else{
+	} else if (LCD_1_8==id) {
+		UWORD Image[LCD_1_8_WIDTH*LCD_1_8_HEIGHT];
+		Color = ((Color<<8)&0xff00)|(Color>>8);
+		for (j = 0; j < LCD_1_8_HEIGHT*LCD_1_8_WIDTH; j++) Image[j] = Color;
+		LCD_SetWindow(0,0,LCD_1_8_WIDTH,LCD_1_8_HEIGHT);
+		DEV_Digital_Write(LCD_CS_PIN, 0);
+		DEV_Digital_Write(LCD_DC_PIN, 1);
+		for (j = 0; j < LCD_1_8_HEIGHT; j++)
+			DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_1_8_WIDTH], LCD_1_8_WIDTH*2);
+		DEV_Digital_Write(LCD_CS_PIN, 1);
+	} else {
 		UWORD Image[LCD_3_5_WIDTH*LCD_3_5_HEIGHT];
 		Color = ((Color<<8)&0xff00)|(Color>>8);
-		for (j = 0; j < LCD_3_5_HEIGHT*LCD_3_5_WIDTH; j++) {
-			Image[j] = Color;
-    	}
-		
+		for (j = 0; j < LCD_3_5_HEIGHT*LCD_3_5_WIDTH; j++) Image[j] = Color;
 		LCD_SetWindow(0,0,0,0);
 		DEV_Digital_Write(LCD_CS_PIN, 0);
 		DEV_Digital_Write(LCD_DC_PIN, 1);
-		for (j = 0; j < LCD_3_5_HEIGHT; j++) {
-				DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_3_5_WIDTH], LCD_3_5_WIDTH*2);
-		}
+		for (j = 0; j < LCD_3_5_HEIGHT; j++)
+			DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_3_5_WIDTH], LCD_3_5_WIDTH*2);
 		DEV_Digital_Write(LCD_CS_PIN, 1);
 	}
 }
@@ -518,22 +503,25 @@ void LCD_Display(UWORD *Image)
     UWORD j;
 
 	if(LCD_2_8==id){
-		//DEBUG("Draw Line\r\n");
 		LCD_SetWindow(0,0,0,0);
 		DEV_Digital_Write(LCD_CS_PIN, 0);
 		DEV_Digital_Write(LCD_DC_PIN, 1);
-		for (j = 0; j < LCD_2_8_HEIGHT; j++) {
+		for (j = 0; j < LCD_2_8_HEIGHT; j++)
 			DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_2_8_WIDTH], LCD_2_8_WIDTH*2);
-		}
 		DEV_Digital_Write(LCD_CS_PIN, 1);
-	}else{
-
+	} else if (LCD_1_8==id) {
+		LCD_SetWindow(0,0,LCD_1_8_WIDTH,LCD_1_8_HEIGHT);
+		DEV_Digital_Write(LCD_CS_PIN, 0);
+		DEV_Digital_Write(LCD_DC_PIN, 1);
+		for (j = 0; j < LCD_1_8_HEIGHT; j++)
+			DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_1_8_WIDTH], LCD_1_8_WIDTH*2);
+		DEV_Digital_Write(LCD_CS_PIN, 1);
+	} else {
 		LCD_SetWindow(0,0,0,0);
 		DEV_Digital_Write(LCD_CS_PIN, 0);
 		DEV_Digital_Write(LCD_DC_PIN, 1);
-		for (j = 0; j < LCD_3_5_HEIGHT; j++) {
-				DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_3_5_WIDTH], LCD_3_5_WIDTH*2);
-		}
+		for (j = 0; j < LCD_3_5_HEIGHT; j++)
+			DEV_SPI_Write_nByte((uint8_t *)&Image[j*LCD_3_5_WIDTH], LCD_3_5_WIDTH*2);
 		DEV_Digital_Write(LCD_CS_PIN, 1);
 	}
 }

@@ -1,0 +1,5 @@
+/home/hkh/luckfox/Fcdc_Luckfox_demo/install/uclibc/retinaface_facenet_spidev_pro_max_demo/./retinaface_facenet_spidev
+/home/hkh/luckfox/Fcdc_Luckfox_demo/install/uclibc/retinaface_facenet_spidev_pro_max_demo/model/RetinaFace.rknn
+/home/hkh/luckfox/Fcdc_Luckfox_demo/install/uclibc/retinaface_facenet_spidev_pro_max_demo/model/mobilefacenet.rknn
+/home/hkh/luckfox/Fcdc_Luckfox_demo/install/uclibc/retinaface_facenet_spidev_pro_max_demo/model/test.jpg
+/home/hkh/luckfox/Fcdc_Luckfox_demo/install/uclibc/retinaface_facenet_spidev_pro_max_demo/lib/librga.so

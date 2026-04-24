@@ -18,9 +18,10 @@
 #define __LCD_DRIVER_H 
 
 #include "DEV_Config.h" 
-
+extern uint8_t id;
 #define LCD_2_8				0x52
-#define LCD_3_5				0xff
+#define LCD_3_5			    0xff
+#define LCD_1_8			    0x7C
 
 #define	COLOR				uint16_t		//The variable type of the color (unsigned short) 
 #define	POINT				uint16_t		//The type of coordinate (unsigned short) 
@@ -37,7 +38,8 @@ function:
 
 #define LCD_3_5_WIDTH  (LCD_X_MAXPIXEL - 2 * LCD_X)  //LCD width
 #define LCD_3_5_HEIGHT  LCD_Y_MAXPIXEL //LCD height
-
+#define LCD_1_8_WIDTH   128
+#define LCD_1_8_HEIGHT  160
 #define LCD_2_8_WIDTH  	240  //LCD width
 #define LCD_2_8_HEIGHT   320
 
