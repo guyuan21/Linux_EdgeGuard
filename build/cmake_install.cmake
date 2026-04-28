@@ -67,6 +67,7 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
     "/home/hkh/luckfox/Fcdc_Luckfox_demo/example/retinaface_facenet_spidev/model/RetinaFace.rknn"
     "/home/hkh/luckfox/Fcdc_Luckfox_demo/example/retinaface_facenet_spidev/model/mobilefacenet.rknn"
     "/home/hkh/luckfox/Fcdc_Luckfox_demo/example/retinaface_facenet_spidev/model/test.jpg"
+    "/home/hkh/luckfox/Fcdc_Luckfox_demo/example/retinaface_facenet_spidev/model/yolov5n.rknn"
     )
 endif()
 

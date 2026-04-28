@@ -158,6 +158,7 @@ preinstall/fast:
 
 # clear depends
 depend:
+	$(CMAKE_COMMAND) -P /home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles/VerifyGlobs.cmake
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
@@ -326,6 +327,30 @@ example/retinaface_facenet_spidev/src/main.cc.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/main.cc.s
 .PHONY : example/retinaface_facenet_spidev/src/main.cc.s
 
+example/retinaface_facenet_spidev/src/postprocess.o: example/retinaface_facenet_spidev/src/postprocess.cc.o
+.PHONY : example/retinaface_facenet_spidev/src/postprocess.o
+
+# target to build an object file
+example/retinaface_facenet_spidev/src/postprocess.cc.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/postprocess.cc.o
+.PHONY : example/retinaface_facenet_spidev/src/postprocess.cc.o
+
+example/retinaface_facenet_spidev/src/postprocess.i: example/retinaface_facenet_spidev/src/postprocess.cc.i
+.PHONY : example/retinaface_facenet_spidev/src/postprocess.i
+
+# target to preprocess a source file
+example/retinaface_facenet_spidev/src/postprocess.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/postprocess.cc.i
+.PHONY : example/retinaface_facenet_spidev/src/postprocess.cc.i
+
+example/retinaface_facenet_spidev/src/postprocess.s: example/retinaface_facenet_spidev/src/postprocess.cc.s
+.PHONY : example/retinaface_facenet_spidev/src/postprocess.s
+
+# target to generate assembly for a file
+example/retinaface_facenet_spidev/src/postprocess.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/postprocess.cc.s
+.PHONY : example/retinaface_facenet_spidev/src/postprocess.cc.s
+
 example/retinaface_facenet_spidev/src/retinaface.o: example/retinaface_facenet_spidev/src/retinaface.cc.o
 .PHONY : example/retinaface_facenet_spidev/src/retinaface.o
 
@@ -349,6 +374,30 @@ example/retinaface_facenet_spidev/src/retinaface.s: example/retinaface_facenet_s
 example/retinaface_facenet_spidev/src/retinaface.cc.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/retinaface.cc.s
 .PHONY : example/retinaface_facenet_spidev/src/retinaface.cc.s
+
+example/retinaface_facenet_spidev/src/yolov5.o: example/retinaface_facenet_spidev/src/yolov5.cc.o
+.PHONY : example/retinaface_facenet_spidev/src/yolov5.o
+
+# target to build an object file
+example/retinaface_facenet_spidev/src/yolov5.cc.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/yolov5.cc.o
+.PHONY : example/retinaface_facenet_spidev/src/yolov5.cc.o
+
+example/retinaface_facenet_spidev/src/yolov5.i: example/retinaface_facenet_spidev/src/yolov5.cc.i
+.PHONY : example/retinaface_facenet_spidev/src/yolov5.i
+
+# target to preprocess a source file
+example/retinaface_facenet_spidev/src/yolov5.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/yolov5.cc.i
+.PHONY : example/retinaface_facenet_spidev/src/yolov5.cc.i
+
+example/retinaface_facenet_spidev/src/yolov5.s: example/retinaface_facenet_spidev/src/yolov5.cc.s
+.PHONY : example/retinaface_facenet_spidev/src/yolov5.s
+
+# target to generate assembly for a file
+example/retinaface_facenet_spidev/src/yolov5.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/example/retinaface_facenet_spidev/src/yolov5.cc.s
+.PHONY : example/retinaface_facenet_spidev/src/yolov5.cc.s
 
 # Help Target
 help:
@@ -377,9 +426,15 @@ help:
 	@echo "... example/retinaface_facenet_spidev/src/main.o"
 	@echo "... example/retinaface_facenet_spidev/src/main.i"
 	@echo "... example/retinaface_facenet_spidev/src/main.s"
+	@echo "... example/retinaface_facenet_spidev/src/postprocess.o"
+	@echo "... example/retinaface_facenet_spidev/src/postprocess.i"
+	@echo "... example/retinaface_facenet_spidev/src/postprocess.s"
 	@echo "... example/retinaface_facenet_spidev/src/retinaface.o"
 	@echo "... example/retinaface_facenet_spidev/src/retinaface.i"
 	@echo "... example/retinaface_facenet_spidev/src/retinaface.s"
+	@echo "... example/retinaface_facenet_spidev/src/yolov5.o"
+	@echo "... example/retinaface_facenet_spidev/src/yolov5.i"
+	@echo "... example/retinaface_facenet_spidev/src/yolov5.s"
 .PHONY : help
 
 
@@ -391,6 +446,7 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
+	$(CMAKE_COMMAND) -P /home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles/VerifyGlobs.cmake
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

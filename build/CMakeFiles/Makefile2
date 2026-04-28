@@ -217,12 +217,12 @@ CMakeFiles/retinaface_facenet_spidev.dir/all: lib/SPI/CMakeFiles/SPI.dir/all
 CMakeFiles/retinaface_facenet_spidev.dir/all: lib/GPIO/CMakeFiles/GPIO.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/retinaface_facenet_spidev.dir/build.make CMakeFiles/retinaface_facenet_spidev.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles --progress-num=17,18,19,20 "Built target retinaface_facenet_spidev"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles --progress-num=17,18,19,20,21,22 "Built target retinaface_facenet_spidev"
 .PHONY : CMakeFiles/retinaface_facenet_spidev.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/retinaface_facenet_spidev.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles 20
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles 22
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/retinaface_facenet_spidev.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles 0
 .PHONY : CMakeFiles/retinaface_facenet_spidev.dir/rule
@@ -456,6 +456,7 @@ lib/GPIO/CMakeFiles/GPIO.dir/clean:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
+	$(CMAKE_COMMAND) -P /home/hkh/luckfox/Fcdc_Luckfox_demo/build/CMakeFiles/VerifyGlobs.cmake
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 
