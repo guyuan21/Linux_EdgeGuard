@@ -89,7 +89,7 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 set(SRC_DIR "${EXAMPLE_DIR}/src")
-file(GLOB SRC_FILES "${SRC_DIR}/*.cc")
+file(GLOB SRC_FILES CONFIGURE_DEPENDS "${SRC_DIR}/*.cc")
 add_executable(${PROJECT_NAME} ${SRC_FILES})
 
 if(${LIBC_TYPE} STREQUAL "uclibc")
@@ -132,6 +132,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${OpenCV_INCLUDE_DIRS}
     ${EXAMPLE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rknn
+    ${CMAKE_CURRENT_SOURCE_DIR}/utils
     ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/librga/include
     ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/allocator/dma
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/Config

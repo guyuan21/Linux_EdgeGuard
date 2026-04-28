@@ -687,10 +687,6 @@ bool record_attendance(const FaceEntry *entry)
 
     g_attendance_log.push_back(rec);
     g_last_checkin[entry->worker_id] = now;
-
-    char buf[64];
-    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", localtime(&now));
-    printf("[ATT] %-16s id=%-4d  %s\n", entry->name.c_str(), entry->worker_id, buf);
     return true;
 }
 
