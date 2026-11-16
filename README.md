@@ -1,295 +1,117 @@
-# Luckfox Pico Pro Max 人脸考勤与在岗检测 Demo
+# Qt 多路视频监控客户端
 
-本项目基于 Luckfox Pico / RV1106 平台实现一个嵌入式视觉考勤应用。程序使用 RKNN 在 NPU 上运行 RetinaFace、MobileFaceNet 和 YOLOv5n 模型，完成摄像头采集、人脸识别打卡、门禁权限判断、在岗检测、LCD 显示和 UART 串口上报。
+基于 **C++、Qt Widgets、FFmpeg 和 SQLite** 的桌面视频监控客户端，支持网络摄像头发现、RTSP 拉流、多宫格预览、设备远程控制、检测事件展示及监控方案保存。
 
-当前仓库的主应用是 `retinaface_facenet_spidev`，默认面向 `LUCKFOX_PICO_PRO_MAX` 和 1.8 寸 SPI TFT 屏幕。
+本仓库对应原本地目录 `Linux-QT-RTSP-master`，只包含客户端。RV1106 摄像头采集、RKNN 推理和编码推流程序需要单独部署。
 
-## 功能概览
+## 功能与实现范围
 
-- 摄像头实时采集画面。
-- RetinaFace 检测人脸，MobileFaceNet 提取 128 维人脸特征。
-- 通过 `face_db.txt` 加载人员库，支持一人多张样本图并求均值特征。
-- 连续多帧确认后触发考勤，降低单帧误识别。
-- 记录考勤 CSV 日志，默认路径为 `logs/attendance.csv`。
-- 根据人员权限字段输出门禁判断结果。
-- 打卡成功后释放人脸模型，切换到 YOLOv5n person 模型进行在岗检测。
-- UART4 上报考勤和在岗状态。
-- UART2 接收 `WAKE` 命令，从在岗检测切回人脸考勤。
-- 1.8 寸 TFT LCD 实时显示状态、识别结果、FPS 和时间。
+- 视频预览：通过 FFmpeg 打开 RTSP，解码后转为 RGB，以 QImage/QPixmap 在 Qt 界面显示。
+- 多路界面：支持 1/4/9/16 宫格和单路全屏；布局能力不代表已完成对应路数的性能验收。
+- 设备发现：UDP 8888 广播搜索设备，读取设备名称、IP 和 RTSP 地址。
+- 设备控制：客户端监听 TCP 8890，摄像头端收到连接请求后主动回连；支持界面发送云台、AI 开关和检测区域等命令。
+- 区域与类别配置：支持鼠标绘制 ROI、归一化区域传递及类别选择。
+- 方案管理：通过 Qt SQL/SQLite 保存摄像头地址和功能方案。
+- 图像管理：支持截图及报警图片相册。
+- 基础重连：拉流异常后尝试重新连接，后台线程处理视频，信号槽通知界面。
 
-## 项目构成
+**当前源码采用软件解码与软件转色。没有将 MPP 硬解、RGA 转色、OpenGL 渲染、多路 CPU 性能数据作为本版本已完成能力。** 板端 WSL/SSH 目录里单独进行的缓冲池、超时和硬解实验，不会自动包含在本地副本中。
+
+## 整体流程
+
+```mermaid
+flowchart LR
+    D[自动发现窗口] <-->|UDP 8888| C[摄像头终端]
+    D --> T[发送上位机IP及TCP端口]
+    C -->|主动回连| S[Qt TCP服务端8890]
+    S <-->|控制与检测结果| C
+    C -->|RTSP/RTP| F[FFmpeg解码与转色]
+    F --> M[后台Model线程]
+    M -->|信号槽| V[Qt视频界面]
+    V --> P[方案配置与SQLite]
+```
+
+## 目录说明
 
 ```text
-Fcdc_Luckfox_demo/
-├── README_CN.md                         # 中文说明文档
-├── build.sh                             # 默认编译脚本
-├── run_retinaface_facenet_spidev.sh      # 板端运行脚本
-├── CMakeLists.txt                       # 顶层 CMake 构建配置
-├── example/
-│   ├── face_db.txt                      # 人脸库配置模板
-│   └── retinaface_facenet_spidev/
-│       ├── include/
-│       │   ├── retinaface_facenet.h      # 人脸检测、特征、考勤接口
-│       │   ├── yolov5.h                  # YOLOv5 person 检测接口
-│       │   └── postprocess.h             # YOLOv5 后处理接口
-│       ├── model/
-│       │   ├── RetinaFace.rknn           # 人脸检测模型
-│       │   ├── mobilefacenet.rknn        # 人脸特征模型
-│       │   └── yolov5n.rknn              # 在岗检测模型
-│       └── src/
-│           ├── main.cc                   # 主流程、LCD、UART、状态机
-│           ├── retinaface.cc             # RetinaFace RKNN 推理
-│           ├── facenet.cc                # FaceNet 特征、人员库、考勤日志
-│           ├── yolov5.cc                 # YOLOv5 RKNN 推理
-│           ├── postprocess.cc            # YOLOv5 后处理
-│           └── uart4_receiver_example.c  # UART4 接收端示例
-├── lib/
-│   ├── Config/ GPIO/ GUI/ LCD/ SPI/      # LCD、SPI、GPIO 驱动封装
-│   └── uclibc/                           # RKNN Runtime 与依赖库
-├── include/
-│   ├── rknn/                             # Rockchip RKNN API 头文件
-│   └── opencv2/                          # OpenCV-Mobile 头文件
-├── utils/                                # 图像、文件、绘制工具
-├── 3rdparty/                             # 第三方依赖
-├── scripts/luckfox_onnx_to_rknn/          # ONNX 转 RKNN 脚本说明
-└── doc/                                  # RKNN SDK 文档
+src/
+  main.cpp                 程序入口
+  model/                   FFmpeg拉流、解码与帧处理
+  view/                    主界面、视频窗口、方案及相册
+  controller/              业务控制、TCP通信、UDP发现
+icon/                      界面资源
+readme-picture/            原项目界面示意图
+docs/                      原项目设计与协议参考文档
+rtsp.pro                   QMake构建文件
 ```
 
-## 使用到的技术栈
+## Linux / ARM64 构建
 
-- 硬件平台：Luckfox Pico Pro Max，Rockchip RV1106 / RV1103。
-- 操作系统与工具链：Linux，CMake，Make，Luckfox Pico SDK uClibc 交叉编译工具链。
-- 主要语言：C++，少量 C。
-- AI 推理：Rockchip RKNN Runtime，RKNPU NPU 零拷贝输入/输出内存。
-- 视觉模型：RetinaFace，MobileFaceNet，YOLOv5n person。
-- 图像处理：OpenCV-Mobile，letterbox 缩放，坐标反变换，人脸对齐。
-- 外设通信：V4L2 摄像头采集，SPI TFT LCD，sysfs GPIO，UART2/UART4，termios。
-- 数据与协议：CSV 考勤日志，文本格式人员库，UART key-value 文本协议。
+需要 Qt 5、Qt SQL SQLite 驱动及 FFmpeg 开发库。Ubuntu 上可使用：
 
-## 编译
-
-默认脚本已经固定为：
-
-- libc：`uclibc`
-- 例程：`retinaface_facenet_spidev`
-- 设备：`LUCKFOX_PICO_PRO_MAX`
-- SDK 路径：`/home/hkh/luckfox/luckfox-pico`
-
-在项目根目录执行：
-
-```bash
-cd /home/hkh/luckfox/Fcdc_Luckfox_demo
-chmod a+x ./build.sh
-./build.sh
+```sh
+sudo apt update
+sudo apt install build-essential qtbase5-dev qt5-qmake \
+  libqt5sql5-sqlite pkg-config \
+  libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
 ```
 
-清理构建产物：
+原 `rtsp.pro` 的 Linux 分支包含 x86_64 固定库路径。在 ARM64 设备构建时，应将该分支替换为：
 
-```bash
-./build.sh clean
+```qmake
+unix:!macx {
+    CONFIG += link_pkgconfig
+    PKGCONFIG += libavcodec libavformat libavutil libswscale
+}
 ```
 
-编译完成后会生成：
-
-```text
-install/uclibc/retinaface_facenet_spidev_pro_max_demo/
-├── retinaface_facenet_spidev
-└── model/
-    ├── RetinaFace.rknn
-    ├── mobilefacenet.rknn
-    └── yolov5n.rknn
+```sh
+mkdir -p build
+cd build
+qmake ../rtsp.pro
+make -j2
+./rtsp
 ```
 
-如果 SDK 路径不同，先修改 `build.sh` 中的 `LUCKFOX_SDK_PATH`。
+通过 SSH/串口启动、且板端已运行 X11 桌面时，可以指定显示：
 
-## 人脸库配置
-
-人员库文件为 `face_db.txt`，每行一个人员：
-
-```text
-<name> <worker_id> <permission> <img_or_dir_1> [img_or_dir_2 ...]
+```sh
+DISPLAY=:0 ./rtsp
 ```
 
-字段说明：
+DISPLAY/Xauthority取决于实际桌面会话，不能以开启全局访问控制代替正确配置。
 
-- `name`：人员姓名或标识。
-- `worker_id`：工号。
-- `permission`：门禁权限，`0` 表示无权限，`1` 表示有权限。
-- `img_or_dir`：人员图片文件或图片目录，支持 `jpg/jpeg/png`。
+若局域网发现受到代理环境干扰，可只对本次进程清除代理：
 
-示例：
-
-```text
-hkh      1001 1 faces/hkh
-zhangsan 1002 1 faces/zhangsan
-lisi     1003 0 faces/lisi
+```sh
+env -u http_proxy -u https_proxy -u all_proxy \
+    -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
+    DISPLAY=:0 ./rtsp
 ```
 
-建议一人一个目录，每人放多张清晰正脸图。程序会扫描目录当前层级下的图片，不递归扫描更深层目录。
+Windows 需要对应 Qt Kit 和匹配架构的 FFmpeg 开发包，并按本机安装位置调整 `rtsp.pro` 的 `FFMPEG_PATH`。
 
-## 部署与运行
+## 使用步骤
 
-将编译生成的部署目录上传到开发板，例如放到 `/opt/retinaface_facenet_demo`：
+1. 摄像头端与客户端接入同一可互通局域网，先启动摄像头端程序。
+2. 打开客户端，进入添加摄像头，选择自动发现并刷新。
+3. 选择设备，点击连接并确认添加；发现协议会携带实际RTSP端口。
+4. 测试图像、AI控制和云台；实际支持哪些指令取决于摄像头端版本。
+5. 按需保存方案、截图或浏览报警相册。
 
-```bash
-scp -r install/uclibc/retinaface_facenet_spidev_pro_max_demo root@<board-ip>:/opt/retinaface_facenet_demo
-scp example/face_db.txt root@<board-ip>:/opt/retinaface_facenet_demo/face_db.txt
-scp -r faces root@<board-ip>:/opt/retinaface_facenet_demo/faces
-```
+“设备已发现”“TCP已连接”“视频可解码显示”是不同验收点，应分别检查。
 
-板端运行：
+## 待完善与排查
 
-```bash
-cd /opt/retinaface_facenet_demo
-chmod a+x retinaface_facenet_spidev
-mkdir -p logs
-RkLunch-stop.sh
-./retinaface_facenet_spidev \
-  ./model/RetinaFace.rknn \
-  ./model/mobilefacenet.rknn \
-  ./face_db.txt \
-  ./logs/attendance.csv \
-  ./model/yolov5n.rknn
-```
+- TCP接收需要进一步完善按消息边界缓存与拆包，不能把一次readAll当成一条完整消息。
+- 外部内存构造QImage时需要保证图像生命周期，避免被下一帧覆盖。
+- 网络读取中断、退出超时、重连退避和长期稳定性仍需专项验证。
+- 当前检测事件处理不等于已经完成客户端目标框叠加；ROI交互框与目标框应区分。
+- FFmpeg转色警告涉及像素格式、颜色范围和可用加速实现，不等于网络连接失败。
+- 多路测试应同时记录CPU统计口径、内存、帧率、延迟和重连次数。
 
-也可以使用仓库中的启动脚本：
+本次仓库内容整理未执行新的编译或板端测试，不宣称全部功能测试通过。
 
-```bash
-chmod a+x ./run_retinaface_facenet_spidev.sh
-./run_retinaface_facenet_spidev.sh
-```
+## 来源说明
 
-## 运行参数
-
-```bash
-./retinaface_facenet_spidev <retina.rknn> <facenet.rknn> <face_db.txt> [attendance.csv] [yolov5n.rknn]
-```
-
-参数说明：
-
-- `retina.rknn`：RetinaFace 人脸检测模型。
-- `facenet.rknn`：MobileFaceNet 人脸特征模型。
-- `face_db.txt`：人员库配置。
-- `attendance.csv`：考勤日志输出路径，可省略，默认 `./logs/attendance.csv`。
-- `yolov5n.rknn`：YOLOv5n 在岗检测模型，可省略，默认 `./model/yolov5n.rknn`。
-
-## 环境变量
-
-程序支持以下环境变量：
-
-```bash
-export ATTENDANCE_UART_WAKE_DEV=/dev/ttyS2
-export ATTENDANCE_UART_UPLOAD_DEV=/dev/ttyS4
-export ATTENDANCE_YOLO_MODEL=./model/yolov5n.rknn
-export ATTENDANCE_TIMEZONE=CST-8
-```
-
-说明：
-
-- `ATTENDANCE_UART_WAKE_DEV`：唤醒输入串口，默认 `/dev/ttyS2`。
-- `ATTENDANCE_UART_UPLOAD_DEV`：状态上报串口，默认 `/dev/ttyS4`。
-- `ATTENDANCE_YOLO_MODEL`：默认 YOLOv5n 模型路径。
-- `ATTENDANCE_TIMEZONE`：时间格式化时区，默认 `CST-8`，即中国标准时间。
-
-## 串口协议
-
-UART 配置：
-
-```text
-115200 baud, 8N1, no flow control
-```
-
-UART4 上报考勤：
-
-```text
-ATTEND|name=<name>|worker_id=<id>|perm=<0/1>|dist=<distance>|time=<YYYY-mm-dd HH:MM:SS>
-```
-
-UART4 上报在岗状态：
-
-```text
-DUTY|on_duty=<0/1>|on_duty_sec=<seconds>|total_sec=<seconds>|score=<confidence>|time=<YYYY-mm-dd HH:MM:SS>
-```
-
-UART2 唤醒命令支持：
-
-```text
-WAKE
-WAKE:CHECKIN
-CMD|ACTION=WAKE
-```
-
-接线参考：
-
-```text
-RV1106 UART4_TX -> 接收端 UART_RX
-RV1106 GND      -> 接收端 GND
-```
-
-接收端示例在：
-
-```text
-example/retinaface_facenet_spidev/src/uart4_receiver_example.c
-```
-
-编译接收端示例：
-
-```bash
-gcc uart4_receiver_example.c -o uart4_receiver_example
-./uart4_receiver_example /dev/ttyS4
-```
-
-## 运行流程
-
-1. 程序启动后加载 RetinaFace 和 MobileFaceNet。
-2. 读取 `face_db.txt`，为每个人提取或合并样本特征。
-3. 摄像头采集画面，LCD 显示检测状态。
-4. 检测到已知人员并连续多帧确认后写入考勤日志。
-5. 通过 UART4 发送 `ATTEND` 考勤消息。
-6. 释放人脸模型，加载 YOLOv5n，进入在岗检测。
-7. 定时或状态变化时通过 UART4 发送 `DUTY` 消息。
-8. 收到 UART2 的 `WAKE` 命令后，释放 YOLOv5n，重新进入人脸考勤。
-
-## 常见问题
-
-### 摄像头打不开
-
-运行前先执行：
-
-```bash
-RkLunch-stop.sh
-```
-
-该命令会停止 Luckfox Pico 默认启动的后台程序，避免摄像头被占用。
-
-### UART4 时间不对
-
-程序默认使用 `CST-8` 格式化本地时间。如果显示为 1970 或日期完全不对，说明开发板系统时间本身没有校准，需要先设置系统时间、RTC 或 NTP。
-
-### 识别不到人脸库人员
-
-检查：
-
-- `face_db.txt` 路径是否正确。
-- 图片路径是否是开发板上的实际路径。
-- 图片是否能被 OpenCV 读取。
-- 人脸是否清晰、正脸、无遮挡。
-- 一个人是否有多张样本图。
-
-### LCD 没有显示
-
-检查：
-
-- 当前设备是否为支持 SPI LCD 的 Luckfox Pico 型号。
-- `/dev/spidev0.0` 是否存在。
-- 是否选择了 `LUCKFOX_PICO_PRO_MAX` 构建配置。
-
-## 模型转换
-
-ONNX 转 RKNN 的说明见：
-
-```text
-scripts/luckfox_onnx_to_rknn/README_CN.md
-```
-
-RKNN SDK 参考文档见 `doc/` 目录。
+本项目基于本地保存的 [Tomorrow-star-618/Linux-QT-RTSP](https://github.com/Tomorrow-star-618/Linux-QT-RTSP) 项目整理，保留源码中的作者与版权标注。原图和 `docs` 中的说明供参考，可能包含其它分支的能力，以当前源码为准。未核实完整上游授权条款前，不另行添加或宣称 MIT 等许可证。

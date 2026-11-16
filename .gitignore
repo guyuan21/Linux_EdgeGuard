@@ -1,0 +1,27 @@
+# 构建产物
+build/
+build-*/
+*.o
+*.obj
+moc_*
+ui_*
+qrc_*
+Makefile*
+.qmake.stash
+
+# 本机IDE配置
+.vscode/
+*.pro.user*
+*.code-workspace
+
+# 本地数据、缓存与日志
+picture/
+*.db
+*.db-*
+*.log
+Typora_Hook_Log.txt
+.DS_Store
+*~
+*.swp
+.env
+.env.*
